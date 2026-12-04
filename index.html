@@ -2788,7 +2788,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="5691b656107f">
+<meta name="wcc-version" content="982784a76500">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -3898,13 +3898,16 @@ globalThis.SupporterCore = (() => {
     if (liveConfigured) {
       latestMetrics = [];
       // The most advanced person on the route is the basis for the estimates ahead.
-      let front = null, nearFront = null;
+      let front = null, nearFront = null, onRoute = null;
       // Only the runners set the pace; a cyclist who is faster or leaves the route must not change the forecast.
       for (const item of (livePositions.length ? livePositions : livePosition ? [livePosition] : []).filter(isRunner)) {
         const point = [item.latitude, item.longitude];
         const projection = core.project(route, point);
         if (projection.gap <= 2000 && (!nearFront || projection.meters > nearFront.meters)) {
           nearFront = { item, point, meters: projection.meters };
+        }
+        if (projection.gap <= Math.max(400, item.accuracy) && (!onRoute || projection.meters > onRoute.meters)) {
+          onRoute = { item, point, meters: projection.meters };
         }
         if (item.at * 1000 > startTime().getTime() && projection.gap <= Math.max(400, item.accuracy) &&
           (!front || projection.meters > front.meters)) front = { item, point, meters: projection.meters };
@@ -3915,15 +3918,22 @@ globalThis.SupporterCore = (() => {
           point: front.point, observedAt: new Date(front.item.at * 1000).toISOString()
         }], startTime(), route.total);
       }
-      const forecastAt = new Date(currentEventTime().instant.getTime() + forecastMinutes * 60000);
-      renderPrediction(sup.predictLocation(latestMetrics, forecastAt, route.total));
-      // Before the start, or too far off the route for a pace, estimate with the configured speed.
-      if (!latestMetrics.length && nearFront && timeLayer) {
-        const pace = Number($("speed").value);
-        for (const future of sup.aheadPositions({ meters: nearFront.meters, observedAt: nearFront.item.at * 1000 }, pace, route.total)) {
-          addTimeMarker(future, pace);
+      // Before the start there is no pace to measure yet: estimate from the latest runner position with the configured speed.
+      let plannedPace = false;
+      if (!latestMetrics.length && onRoute) {
+        const pace = Number($("speed").value), observedAt = onRoute.item.at * 1000;
+        if (pace > 0) {
+          plannedPace = true;
+          latestMetrics = [{
+            id: onRoute.item.id, name: "Ontvangen teamlocatie", meters: onRoute.meters, point: onRoute.point, observedAt,
+            segmentSpeed: pace, averageSpeed: pace, finishAt: new Date(observedAt + (route.total - onRoute.meters) * 3600 / pace)
+          }];
         }
       }
+      // The planned-pace estimate follows the real clock, not the simulated time of day.
+      const forecastBase = plannedPace ? Math.max(Date.now(), latestMetrics[0].observedAt) : currentEventTime().instant.getTime();
+      const forecastAt = new Date(forecastBase + forecastMinutes * 60000);
+      renderPrediction(sup.predictLocation(latestMetrics, forecastAt, route.total));
       render(false);
       drawTrail(recordTrail(livePositions.length ? livePositions : livePosition ? [livePosition] : []));
       if (livePosition) {
@@ -3937,7 +3947,9 @@ globalThis.SupporterCore = (() => {
           : "Peter · " + clock(new Date(livePosition.at * 1000));
         $("tracking-basis").textContent = who +
           " · " + (age ? age + " min geleden" : "zojuist") +
-          (latestMetrics.length ? " · " + km(latestMetrics[0].meters) + " · nog " + km(route.total - latestMetrics[0].meters)
+          (latestMetrics.length ? " · " + km(latestMetrics[0].meters) + " · nog " + km(route.total - latestMetrics[0].meters) +
+            (latestMetrics[0].finishAt ? " · finish " + WccShell.arrivalText(latestMetrics[0].finishAt, startTime()).replace(/^Finish /, "") +
+              (plannedPace ? " (op " + formatSpeed(latestMetrics[0].averageSpeed) + ")" : "") : "")
             : " · nog geen schatting op de wedstrijdroute");
         for (const item of livePositions.length ? livePositions : [livePosition]) {
           WccShell.personMarker(item)
