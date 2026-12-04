@@ -1435,6 +1435,8 @@ body.wcc-map-expanded-page { overflow: hidden; }
 .wcc-map-expanded .leaflet-top { top: env(safe-area-inset-top, 0px); }
 .wcc-map-expanded .leaflet-bottom { bottom: env(safe-area-inset-bottom, 0px); }
 header button[hidden] { display: none !important; }
+/* 16px voorkomt dat iOS inzoomt bij het typen en de pagina daarna verschoven laat. */
+dialog input[type="text"], dialog input[type="password"], dialog input[type="number"] { font-size: 16px; }
 </style>
   <script id="wcc-shell">
 "use strict";
@@ -2062,6 +2064,7 @@ globalThis.WccShell = (() => {
       node.hidden = !mine;
     }
   }
+  let supporterScrollY = 0;
   function setupSupporter() {
     let dialog = document.getElementById("wcc-supporter");
     if (!dialog) {
@@ -2074,6 +2077,12 @@ globalThis.WccShell = (() => {
         '<label class="wcc-check"><input id="wcc-supporter-share" type="checkbox"> Deel mijn laatste locatie met alle supporters</label>' +
         '<p id="wcc-supporter-error" role="alert"></p><button type="submit">Bewaar</button></form>';
       document.body.append(dialog);
+      // The keyboard and focus can leave the page scrolled out of place; put it back when the dialog closes.
+      dialog.addEventListener("close", () => {
+        if (typeof scrollTo !== "function" || typeof requestAnimationFrame !== "function") return;
+        const y = supporterScrollY;
+        requestAnimationFrame(() => { document.activeElement?.blur?.(); scrollTo(0, y); setTimeout(() => scrollTo(0, y), 250); });
+      });
       dialog.querySelector("#wcc-supporter-close").onclick = () => {
         try { if (localStorage.getItem(supporterShareKey) === null) localStorage.setItem(supporterShareKey, "0"); } catch { /* volgende keer opnieuw vragen */ }
         renderSupporterIdentity();
@@ -2096,6 +2105,7 @@ globalThis.WccShell = (() => {
     dialog.querySelector("#wcc-supporter-share").checked = supporterSharing() || localStorage.getItem(supporterShareKey) === null;
     dialog.querySelector("#wcc-supporter-error").textContent = "";
     document.getElementById("wcc-supporter-invite")?.remove();
+    supporterScrollY = typeof scrollY === "number" ? scrollY : 0;
     dialog.showModal();
   }
   let lastSupporterShare = 0, supporterBusy = false;
@@ -2790,7 +2800,7 @@ globalThis.WccShell = (() => {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="wcc-audience" content="deelnemer">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="1fac51880e3a">
+<meta name="wcc-version" content="da781cce0df1">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
