@@ -2714,6 +2714,7 @@ globalThis.WccShell = (() => {
 .supporter-toolbar button { min-height: 44px; }
 #focus-note:empty { display: none; }
 .team-prediction { margin: 8px 0; font-size: .85em; }
+.supporter-copyright { margin: 16px 0 8px; text-align: center; font-size: 12px; opacity: .7; }
 .supporter-sponsor { display: grid; place-items: center; flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 700; text-decoration: none; text-transform: uppercase; }
 .leaflet-container .wcc-position-label { box-sizing: border-box; max-width: min(125px, calc((100vw - 64px) / 2)); white-space: normal; overflow-wrap: anywhere; text-align: center; font-weight: 400; }
 .supporter-prediction-icon { border: 0; background: transparent; }
@@ -2735,7 +2736,7 @@ globalThis.WccShell = (() => {
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="d5154f2605e3">
+<meta name="wcc-version" content="e5cafa0d31b7">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -2752,10 +2753,9 @@ globalThis.WccShell = (() => {
       <dialog id="wcc-about" class="wcc-about" aria-labelledby="wcc-about-title">
         <div class="dialog-header"><h2 id="wcc-about-title">Onverantwoord Fanatiek</h2><form method="dialog"><button>Sluiten</button></form></div>
         <p><strong>Onverantwoord Fanatiek</strong> is Lennart &amp; Peter. 130 km non-stop langs de kust: wat begon als een halve grap, is bittere ernst.</p>
-        <p>Je mag meelopen, meefietsen, toeteren of langs de kant staan met iets lekkers, zoals oliebollen of bedankjes.</p>
+        <p>Je mag stukken meerennen, toeteren of met wat lekkers voor ons 😋 langs de kant staan.</p>
         <p>Je ziet waar we lopen, of onze laatst doorgegeven positie, en waar we over een half uur vermoedelijk (of hopelijk) zijn. Tik op de kaart om er te navigeren.</p>
         <p>We lopen voor de KNRM, die mensen op zee redt en draait op giften. Elke euro helpt.</p>
-        <p class="wcc-about-note">Geen officiële WCC-app: GPS en schattingen kunnen ernaast zitten.</p>
         <div class="wcc-about-actions">
           <a class="wcc-about-sponsor" href="https://www.samenvoorknrm.nl/fundraisers/onverantwoord-fanatiek" target="_blank" rel="noopener noreferrer">Sponsor ons →</a>
           <a href="https://www.westcoastchallenge.nl/" target="_blank" rel="noopener noreferrer">WCC-website →</a>
@@ -2822,6 +2822,7 @@ globalThis.WccShell = (() => {
       <h2 id="list-title" hidden></h2>
       <ul id="list" class="supporter-list" hidden></ul>
     </section>
+    <p class="supporter-copyright">© 2026 Peter Hofstee - fouten voorbehouden.</p>
   </main>
   <dialog id="location-options-dialog" aria-labelledby="location-options-title">
     <div class="dialog-header">
