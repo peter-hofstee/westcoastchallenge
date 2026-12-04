@@ -2363,6 +2363,8 @@ globalThis.WccShell = (() => {
   }
   // Every time the app opens: start at the video at the bottom, hold 3 s, then glide slowly up to the map.
   function openingScroll() {
+    // The page resets its scroll position on load, so start only after that.
+    if (document.readyState !== "complete" && typeof addEventListener === "function") return new Promise(resolve => addEventListener("load", () => setTimeout(() => resolve(openingScroll()), 100), { once: true }));
     return new Promise(resolve => {
       const slow = typeof requestAnimationFrame !== "function" || typeof scrollTo !== "function" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
       const max = () => document.documentElement.scrollHeight - innerHeight;
@@ -2775,7 +2777,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="ad71d5fddb0e">
+<meta name="wcc-version" content="331af9d820f7">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
