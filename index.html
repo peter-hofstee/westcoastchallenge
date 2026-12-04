@@ -2955,7 +2955,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="5a6f8ee39803">
+<meta name="wcc-version" content="b33714b6c18f">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -4329,7 +4329,10 @@ globalThis.SupporterCore = (() => {
       if (next) {
         $("speed").value = String(next.speed);
         localStorage.setItem(liveCacheKey, JSON.stringify({ endpoint: WccShell.locationEndpoint(), position: next }));
-      } else localStorage.removeItem(liveCacheKey);
+      } else {
+        localStorage.removeItem(liveCacheKey);
+        localStorage.removeItem(trailKey);
+      }
       renderTracking();
       if ((changed || !liveFocused) && focusTarget === "team") focusMapOnTeam(expectedTeamMeters());
       if (next) liveFocused = true;
