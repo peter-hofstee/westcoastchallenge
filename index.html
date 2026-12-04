@@ -1230,6 +1230,7 @@ header .wcc-about-open { position: static; flex: 0 0 44px; }
 .wcc-onroad-choices { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
 button.wcc-share-location, .start-choices button.wcc-share-location { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-height: 44px; padding: 8px; box-sizing: border-box; border: 1px solid var(--cp-whatsapp); border-radius: .625rem; background: var(--cp-whatsapp); color: var(--cp-whatsapp-fg); }
 button.wcc-share-location:hover { background: var(--cp-whatsapp-hover); border-color: var(--cp-whatsapp-hover); }
+.wcc-share-location { display: none !important; }
 button.wcc-publish-location, .start-choices button.wcc-publish-location { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
 button.wcc-publish-location:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
 .wcc-share-location svg { width: 22px; height: 22px; flex: none; }
@@ -2105,7 +2106,8 @@ globalThis.WccShell = (() => {
   }
   function personMarker(position) {
     const time = new Intl.DateTimeFormat("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Amsterdam" }).format(new Date(position.at * 1000));
-    const label = (position.name || "Team") + " · " + time;
+    // Oude posities zonder naam komen van Peter.
+    const label = "Positie " + (position.name || "Peter") + " · " + time;
     return L.circleMarker([position.latitude, position.longitude], { radius: 8, color: "#fff", weight: 3, fillColor: "#1565c0", fillOpacity: 1 })
       .bindTooltip(label, { permanent: true, direction: "top", className: "wcc-position-label" });
   }
@@ -2736,7 +2738,7 @@ globalThis.WccShell = (() => {
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="e5cafa0d31b7">
+<meta name="wcc-version" content="b0f582dee978">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -2752,7 +2754,7 @@ globalThis.WccShell = (() => {
       <button type="button" id="wcc-about-open" class="wcc-about-open" aria-haspopup="dialog" aria-label="Over deze app" title="Over deze app"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
       <dialog id="wcc-about" class="wcc-about" aria-labelledby="wcc-about-title">
         <div class="dialog-header"><h2 id="wcc-about-title">Onverantwoord Fanatiek</h2><form method="dialog"><button>Sluiten</button></form></div>
-        <p><strong>Onverantwoord Fanatiek</strong> is Lennart &amp; Peter. 130 km non-stop langs de kust: wat begon als een halve grap, is bittere ernst.</p>
+        <p><strong>Onverantwoord Fanatiek</strong>, dat zijn wij: Lennart &amp; Peter. 130 km non-stop langs de kust: wat begon als een halve grap, is bittere ernst.</p>
         <p>Je mag stukken meerennen, toeteren of met wat lekkers voor ons 😋 langs de kant staan.</p>
         <p>Je ziet waar we lopen, of onze laatst doorgegeven positie, en waar we over een half uur vermoedelijk (of hopelijk) zijn. Tik op de kaart om er te navigeren.</p>
         <p>We lopen voor de KNRM, die mensen op zee redt en draait op giften. Elke euro helpt.</p>
@@ -3877,14 +3879,14 @@ globalThis.SupporterCore = (() => {
         const named = livePositions.filter(item => item.name);
         const who = named.length
           ? named.map(item => item.name + " " + clock(new Date(item.at * 1000))).join(" · ")
-          : "Lennart & Peter · " + clock(new Date(livePosition.at * 1000));
+          : "Peter · " + clock(new Date(livePosition.at * 1000));
         $("tracking-basis").textContent = who +
           " · " + (age ? age + " min geleden" : "zojuist") +
           (latestMetrics.length ? " · " + km(latestMetrics[0].meters) + " · nog " + km(route.total - latestMetrics[0].meters)
             : " · nog geen schatting op de wedstrijdroute");
         for (const item of livePositions.length ? livePositions : [livePosition]) {
           WccShell.personMarker(item)
-            .bindPopup(element("span", (item.name || "Team") + " · laatst ontvangen GPS-positie · " + fullTime(new Date(item.at * 1000)) +
+            .bindPopup(element("span", (item.name || "Peter") + " · laatst ontvangen GPS-positie · " + fullTime(new Date(item.at * 1000)) +
               " · nauwkeurigheid " + Math.round(item.accuracy) + " m")).addTo(observationLayer);
         }
       } else {
