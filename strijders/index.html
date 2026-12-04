@@ -1874,7 +1874,7 @@ globalThis.WccShell = (() => {
     if (opened) {
       write(roleKey, currentRole());
       if (showSplash) splash(); else visible(false);
-      if (audience() === "supporter") setTimeout(introduceAbout, showSplash ? 2300 : 600);
+      if (audience() === "supporter") setTimeout(() => openingScroll().then(introduceAbout), showSplash ? 2300 : 300);
     }
     else { home(); introduceAbout(); }
     handleInvite();
@@ -2133,7 +2133,7 @@ globalThis.WccShell = (() => {
       if (!document.body.classList.contains("wcc-supporter-unasked") || document.getElementById("wcc-supporter-invite") || ++tries > 20) return;
       if (document.querySelector("dialog[open]") || document.body.classList.contains("wcc-splash")) { setTimeout(invite, 3000); return; }
       const box = document.createElement("div"); box.id = "wcc-supporter-invite"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "Positie delen");
-      const text = document.createElement("span"); text.textContent = "📍 Ben je in de buurt? Deel je positie met andere supporters.";
+      const text = document.createElement("span"); text.textContent = "📍 Ben je in de buurt? Deel je positie met de strijders en andere supporters.";
       const yes = document.createElement("button"); yes.type = "button"; yes.className = "wcc-cta"; yes.textContent = "Delen";
       const no = document.createElement("button"); no.type = "button"; no.textContent = "Nu niet";
       yes.onclick = () => { box.remove(); setupSupporter(); };
@@ -2426,6 +2426,33 @@ globalThis.WccShell = (() => {
       if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
     });
   }
+  // Every time the app opens: start at the video at the bottom, hold 3 s, then glide slowly up to the map.
+  function openingScroll() {
+    return new Promise(resolve => {
+      const slow = typeof requestAnimationFrame !== "function" || typeof scrollTo !== "function" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      const max = () => document.documentElement.scrollHeight - innerHeight;
+      if (slow || !(max() > 80) || scrollY > 5) { resolve(); return; }
+      scrollTo(0, max());
+      let frame = 0, timer = 0, done = false;
+      const events = ["wheel", "touchstart", "mousedown", "keydown"];
+      const finish = () => {
+        if (done) return; done = true;
+        clearTimeout(timer); cancelAnimationFrame(frame);
+        for (const name of events) removeEventListener(name, finish);
+        resolve();
+      };
+      for (const name of events) addEventListener(name, finish, { passive: true });
+      timer = setTimeout(() => {
+        const from = scrollY, duration = 4500, begin = performance.now();
+        const step = time => {
+          const p = Math.min(1, (time - begin) / duration), eased = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          scrollTo(0, from * (1 - eased));
+          if (p < 1 && !done) frame = requestAnimationFrame(step); else finish();
+        };
+        frame = requestAnimationFrame(step);
+      }, 3000);
+    });
+  }
   // First visit: show the explanation briefly, then shrink it into the info button so people know where to find it.
   function introduceAbout() {
     if (read(aboutKey, ["1"])) return;
@@ -2442,13 +2469,13 @@ globalThis.WccShell = (() => {
       aboutAnimation = dialog.animate([
         { transform: "none", opacity: 1 },
         { transform: `translate(${x}px, ${y}px) scale(.05)`, opacity: 0 }
-      ], { duration: 600, easing: "cubic-bezier(.5, 0, .75, 0)" });
+      ], { duration: 1600, easing: "cubic-bezier(.5, 0, .75, 0)" });
       aboutAnimation.onfinish = () => {
         aboutAnimation = null;
         dialog.close();
         button.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 400 });
       };
-    }, 1000);
+    }, 5000);
     if (document.readyState === "complete") start();
     else addEventListener("load", start, { once: true });
   }
@@ -2761,7 +2788,7 @@ globalThis.WccShell = (() => {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="wcc-audience" content="deelnemer">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="1b0165c1d589">
+<meta name="wcc-version" content="d959d2fec3c9">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
