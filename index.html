@@ -1372,6 +1372,8 @@ body.wcc-map-expanded-page { overflow: hidden; }
 header button[hidden] { display: none !important; }
 /* 16px voorkomt dat iOS inzoomt bij het typen en de pagina daarna verschoven laat. */
 dialog input[type="text"], dialog input[type="password"], dialog input[type="number"] { font-size: 16px; }
+
+.wcc-supporter-filter{background:#fff;color:#111;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:6px 10px;font:600 13px system-ui,sans-serif;max-width:60vw}.wcc-supporter-filter summary{cursor:pointer;min-height:28px;display:flex;align-items:center}.wcc-supporter-filter-actions{display:flex;gap:6px;margin:6px 0}.wcc-supporter-filter-actions button{flex:1;min-height:32px}.wcc-supporter-filter-list{max-height:40vh;overflow:auto}.wcc-supporter-filter-list label{display:flex;gap:6px;align-items:center;min-height:32px;font-weight:400}
 </style>
   <script id="wcc-shell">
 "use strict";
@@ -2803,7 +2805,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="b240779da3f8">
+<meta name="wcc-version" content="40303de7b0ed">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -4049,14 +4051,59 @@ globalThis.SupporterCore = (() => {
     }
     WccShell.focusRoutePosition(map, route, meters);
   }
+  const shownKey = "wcc-shown-supporters";
+  const shownSupporters = () => { try { return new Set(JSON.parse(localStorage.getItem(shownKey) || "[]")); } catch { return new Set(); } };
+  const saveShown = set => { try { localStorage.setItem(shownKey, JSON.stringify([...set])); } catch {} };
+  let supporterControlBox = null;
+  function renderSupporterList(others) {
+    if (typeof L === "undefined" || !L.control || !map) return;
+    if (!supporterControlBox) {
+      const control = L.control({ position: "topright" });
+      control.onAdd = () => {
+        const box = L.DomUtil.create("details", "wcc-supporter-filter");
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.disableScrollPropagation(box);
+        box.addEventListener("change", event => {
+          const set = shownSupporters();
+          const name = event.target.dataset?.name;
+          if (name) event.target.checked ? set.add(name) : set.delete(name);
+          saveShown(set);
+          renderSupporters();
+        });
+        box.addEventListener("click", event => {
+          const all = event.target.dataset?.all;
+          if (!all) return;
+          saveShown(all === "on" ? new Set(supporterNames) : new Set());
+          renderSupporters();
+        });
+        supporterControlBox = box;
+        return box;
+      };
+      control.addTo(map);
+    }
+    supporterNames = others.map(item => item.name || "Supporter");
+    const box = supporterControlBox;
+    box.hidden = !others.length;
+    const set = shownSupporters();
+    const open = box.open;
+    box.innerHTML = `<summary>👥 Supporters (${supporterNames.filter(name => set.has(name)).length}/${supporterNames.length})</summary>
+      <div class="wcc-supporter-filter-actions"><button type="button" data-all="on">Alles</button><button type="button" data-all="off">Geen</button></div>
+      <div class="wcc-supporter-filter-list">${[...new Set(supporterNames)].sort((a, b) => a.localeCompare(b)).map(name =>
+        `<label><input type="checkbox" data-name="${name.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";")}"${set.has(name) ? " checked" : ""}> ${name.replace(/[&<>]/g, c => "&#" + c.charCodeAt(0) + ";")}</label>`).join("")}</div>`;
+    box.open = open;
+  }
+  let supporterNames = [];
   function renderSupporters() {
     if (!supporterLayer) return;
     supporterLayer.clearLayers();
     const own = (WccShell.supporterName?.() || "").toLowerCase();
     const mine = own && supporterPositions.find(item => item.name?.toLowerCase() === own);
     if (mine) WccShell.setSupporterStatus?.({ at: mine.at, place: core.nearestPlace([mine.latitude, mine.longitude], places)?.name });
-    for (const item of supporterPositions) {
-      if (own && item.name?.toLowerCase() === own) continue;
+    const others = supporterPositions.filter(item => !(own && item.name?.toLowerCase() === own));
+    try { renderSupporterList(others); } catch {}
+    const shown = shownSupporters();
+    for (const item of others) {
+      if (!shown.has(item.name || "Supporter")) continue;
       WccShell.supporterMarker(item).addTo(supporterLayer);
     }
   }
