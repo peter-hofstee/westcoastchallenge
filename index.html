@@ -1811,7 +1811,7 @@ globalThis.WccShell = (() => {
     if (opened) {
       write(roleKey, currentRole());
       if (showSplash) splash(); else visible(false);
-      if (audience() === "supporter") setTimeout(() => openingScroll().then(introduceAbout), showSplash ? 2300 : 300);
+      if (audience() === "supporter") setTimeout(() => openingScroll().then(introduceAbout), 300);
     }
     else { home(); introduceAbout(); }
     handleInvite();
@@ -2371,7 +2371,7 @@ globalThis.WccShell = (() => {
       if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
     });
   }
-  // Every time the app opens: start at the video at the bottom, hold 3 s, then glide slowly up to the map.
+  // Every time the app opens: start at the video at the bottom and glide slowly up to the map.
   function openingScroll() {
     // The page resets its scroll position on load, so start only after that.
     if (document.readyState !== "complete" && typeof addEventListener === "function") return new Promise(resolve => addEventListener("load", () => setTimeout(() => resolve(openingScroll()), 100), { once: true }));
@@ -2397,7 +2397,7 @@ globalThis.WccShell = (() => {
           if (p < 1 && !done) frame = requestAnimationFrame(step); else finish();
         };
         frame = requestAnimationFrame(step);
-      }, 3000);
+      }, 200);
     });
   }
   // First visit: show the explanation briefly, then shrink it into the info button so people know where to find it.
@@ -2787,7 +2787,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="d5dce017aa7e">
+<meta name="wcc-version" content="130b564dff03">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
