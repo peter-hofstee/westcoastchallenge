@@ -2787,7 +2787,7 @@ globalThis.WccShell = (() => {
     icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg>';
     return icon;
   }
-  return { init, home, now, live: () => Date.now() >= raceDayStart, course, courseStart, courseRoute, courseName, audience, locationEndpoint, readLiveLocation, validateLiveLocation, publishLocation, drawTimeline, personMarker, supporterMarker, supporterName, setupSupporter, showOtherPositions, writerName, setCurrentApp, openSection, takeRequestedSection, sharedLocationUrl, parseSharedLocation, setSharePosition, addMapLayers, addZoneBoundary, focusRoutePosition, teamSpeed, setTeamSpeed, speedText, updateTeamPlan, destination, positionMarker, arrivalText, routeUrl, darkIcon, knrmPosts, knrmIcon, knrmMarker };
+  return { init, home, now, live: () => Date.now() >= raceDayStart, course, courseStart, courseRoute, courseName, audience, locationEndpoint, readLiveLocation, validateLiveLocation, publishLocation, drawTimeline, personMarker, supporterMarker, supporterName, supporterSharing, setupSupporter, showOtherPositions, writerName, setCurrentApp, openSection, takeRequestedSection, sharedLocationUrl, parseSharedLocation, setSharePosition, addMapLayers, addZoneBoundary, focusRoutePosition, teamSpeed, setTeamSpeed, speedText, updateTeamPlan, destination, positionMarker, arrivalText, routeUrl, darkIcon, knrmPosts, knrmIcon, knrmMarker };
 })();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2845,7 +2845,7 @@ globalThis.WccShell = (() => {
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="54842d37ce06">
+<meta name="wcc-version" content="409ee314111c">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -4240,7 +4240,7 @@ globalThis.SupporterCore = (() => {
     const sharedNotice = liveConfigured ? null : importSharedLocation();
     $("use-location").onclick = () => {
       useLocation();
-      if (liveConfigured && document.body.classList.contains("wcc-supporter-unasked")) WccShell.setupSupporter();
+      if (liveConfigured && !WccShell.supporterSharing()) WccShell.setupSupporter();
     };
     $("focus-all").onclick = focusEveryone;
     $("open-location-options").onclick = openLocationOptions;
