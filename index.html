@@ -2705,6 +2705,8 @@ globalThis.WccShell = (() => {
 .supporter-toolbar button { min-height: 44px; }
 #focus-note:empty { display: none; }
 .team-prediction { margin: 8px 0; font-size: .85em; }
+main { padding-left: 0; padding-right: 0; }
+.panel { padding: 10px; }
 .supporter-copyright { margin: 16px 0 8px; text-align: center; font-size: 12px; opacity: .7; }
 .supporter-sponsor { display: grid; place-items: center; flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 700; text-decoration: none; text-transform: uppercase; }
 .leaflet-container .wcc-position-label { box-sizing: border-box; max-width: min(260px, calc(100vw - 48px)); white-space: nowrap; text-align: center; font-weight: 600; background: rgba(20, 30, 36, .72); border-color: rgba(255, 255, 255, .25); }
@@ -2727,7 +2729,7 @@ globalThis.WccShell = (() => {
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="6206dc3d1b2a">
+<meta name="wcc-version" content="113c0daecd72">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -2784,7 +2786,7 @@ globalThis.WccShell = (() => {
     </div>
       <footer class="startup-footer">
         <span class="startup-emergency">Nood op zee of strand: <a href="tel:112">112</a> · Kustwacht <a href="tel:09000111">0900-0111</a></span>
-        <span class="startup-copyright">© 2026 Peter Hofstee - fouten voorbehouden.</span>
+        <span class="startup-copyright">© 2026 Peter Hofstee.</span>
       </footer>
   </div>
 
@@ -2813,7 +2815,7 @@ globalThis.WccShell = (() => {
       <h2 id="list-title" hidden></h2>
       <ul id="list" class="supporter-list" hidden></ul>
     </section>
-    <p class="supporter-copyright">© 2026 Peter Hofstee - fouten voorbehouden.</p>
+    <p class="supporter-copyright">© 2026 Peter Hofstee.</p>
   </main>
   <dialog id="location-options-dialog" aria-labelledby="location-options-title">
     <div class="dialog-header">
