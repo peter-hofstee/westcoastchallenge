@@ -1815,6 +1815,7 @@ globalThis.WccShell = (() => {
     }
     else { home(); introduceAbout(); }
     handleInvite();
+    try { setInterval(declutterLabels, 800); } catch { /* geen kaart */ }
     startAutoPublish();
     startSupporterShare();
   }
@@ -2371,6 +2372,20 @@ globalThis.WccShell = (() => {
       if (event.key === "Escape") { event.preventDefault(); dialog.close(); }
     });
   }
+  // Map labels must not overlap: the most important stay, lower-priority ones that would touch them are hidden until there is room.
+  function declutterLabels() {
+    if (typeof document.querySelectorAll !== "function" || document.hidden) return;
+    const labels = [...document.querySelectorAll(".leaflet-tooltip, .supporter-time-label")];
+    for (const label of labels) label.style.visibility = "";
+    const rank = label => label.classList.contains("wcc-position-label") ? 0 : label.classList.contains("leaflet-tooltip") ? 1 : 2;
+    const placed = [];
+    for (const label of labels.sort((a, b) => rank(a) - rank(b))) {
+      const box = label.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      if (placed.some(other => box.left < other.right + 2 && box.right > other.left - 2 && box.top < other.bottom + 2 && box.bottom > other.top - 2)) label.style.visibility = "hidden";
+      else placed.push(box);
+    }
+  }
   // Every time the app opens: start at the video at the bottom and glide slowly up to the map.
   function openingScroll() {
     // The page resets its scroll position on load, so start only after that.
@@ -2788,7 +2803,7 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="982784a76500">
+<meta name="wcc-version" content="b240779da3f8">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -3891,6 +3906,11 @@ globalThis.SupporterCore = (() => {
     }
   }
   const isRunner = item => !item.name || /^(peter|lennart)$/i.test(item.name);
+  // Compact: only the time, with the day added when the finish is not today.
+  function shortFinish(date) {
+    const day = value => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short" }).format(value);
+    return (day(date) === day(new Date()) ? "" : day(date) + " ") + "~" + clock(date);
+  }
   function renderTracking() {
     if (!map || !observationLayer) return;
     $("reset-observations").hidden = !storageError;
@@ -3948,8 +3968,7 @@ globalThis.SupporterCore = (() => {
         $("tracking-basis").textContent = who +
           " · " + (age ? age + " min geleden" : "zojuist") +
           (latestMetrics.length ? " · " + km(latestMetrics[0].meters) + " · nog " + km(route.total - latestMetrics[0].meters) +
-            (latestMetrics[0].finishAt ? " · finish " + WccShell.arrivalText(latestMetrics[0].finishAt, startTime()).replace(/^Finish /, "") +
-              (plannedPace ? " (op " + formatSpeed(latestMetrics[0].averageSpeed) + ")" : "") : "")
+            (latestMetrics[0].finishAt ? " · finish " + shortFinish(latestMetrics[0].finishAt) + (plannedPace ? " (" + latestMetrics[0].averageSpeed + " km/u)" : "") : "")
             : " · nog geen schatting op de wedstrijdroute");
         for (const item of livePositions.length ? livePositions : [livePosition]) {
           WccShell.personMarker(item)
