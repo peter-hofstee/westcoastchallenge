@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Supporters - West Coast Challenge</title>
+  <title>West Coast Challenge - Team onverantwoord fanatiek</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4NCiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiMxZjFiMTYiLz4NCiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMjY4IiByPSIxMDQiIGZpbGw9IiNlODYyMGYiLz4NCiAgPHJlY3QgeT0iMjY4IiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjI0NCIgZmlsbD0iIzFmMWIxNiIvPg0KICA8cGF0aCBkPSJNMCAzMDAgUTY0IDI2OCAxMjggMzAwIFQyNTYgMzAwIFQzODQgMzAwIFQ1MTIgMzAwIFY1MTIgSDBaIiBmaWxsPSIjZjJkOWE2Ii8+DQogIDxwYXRoIGQ9Ik0wIDM3MiBRNjQgMzQwIDEyOCAzNzIgVDI1NiAzNzIgVDM4NCAzNzIgVDUxMiAzNzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4NjIwZiIgc3Ryb2tlLXdpZHRoPSIyMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQo8L3N2Zz4NCg==">
   <script>
     (() => {
@@ -1406,6 +1406,7 @@ globalThis.WccShell = (() => {
     supporter: { name: "Supporters", file: "supporter.html", role: "supporter" }
   };
   const roleKey = "wcc-role-v1", layerKey = "wcc-map-layer-v4", speedKey = "wcc-team-speed-v1", aboutKey = "wcc-about-seen-v1", splashKey = "wcc-splash-seen-v1", courseKey = "wcc-course-v1", keptObservationsKey = "wcc-observations-kept";
+  const supporterScrollKey = "wcc-supporter-scroll-intro-v1";
   // Official parcours: the half challenge starts 11:00 at Sea You (Noordpier, Velsen-Noord), projected on route-km 68,97.
   const courses = {
     hele: { id: "hele", name: "Hele challenge", start: "04:30", meters: 0, place: "KNRM Hoek van Holland", speedMin: 8 },
@@ -2660,6 +2661,7 @@ globalThis.WccShell = (() => {
   }
   // App-switch gestures on iOS can leave the detail page scrolled down into the video.
   function initResumeScroll() {
+    if (currentApp === "supporter") return;
     let wasHidden = document.visibilityState === "hidden";
     const restore = () => {
       if (typeof scrollTo !== "function") return;
@@ -2680,6 +2682,7 @@ globalThis.WccShell = (() => {
   }
   let finishScroll = null;
   function initVideoScrollRecovery() {
+    if (currentApp === "supporter") return;
     if (typeof scrollTo !== "function" || typeof requestAnimationFrame !== "function" || !document.body.getBoundingClientRect) return;
     let pending = null, touching = false;
     const clear = () => { clearTimeout(pending); pending = null; };
@@ -2713,9 +2716,11 @@ globalThis.WccShell = (() => {
   }
   // On opening, start at the video at the bottom and glide slowly up to the map.
   function openingScroll() {
+    if (currentApp === "supporter" && read(supporterScrollKey, ["1"])) return Promise.resolve();
     // The page resets its scroll position on load, so start only after that.
     if (document.readyState !== "complete" && typeof addEventListener === "function") return new Promise(resolve => addEventListener("load", () => setTimeout(() => resolve(openingScroll()), 100), { once: true }));
     if (document.visibilityState === "hidden") return Promise.resolve();
+    if (currentApp === "supporter") write(supporterScrollKey, "1");
     const slow = typeof requestAnimationFrame !== "function" || typeof scrollTo !== "function" || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
     const max = document.documentElement.scrollHeight - innerHeight;
     if (slow || !(max > 80) || scrollY > 5) return Promise.resolve();
@@ -3176,7 +3181,8 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="3677a79120ea">
+<meta name="wcc-version" content="568267697d9e">
+<meta name="apple-mobile-web-app-title" content="West Coast Challenge - Team onverantwoord fanatiek">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -3954,7 +3960,7 @@ globalThis.SupporterCore = (() => {
   }
   function setTrackingTitle(placeName, estimated = true, lastSeen = false) {
     const title = placeName ? (lastSeen ? "Laatst bij " : estimated ? "~Bij " : "") + placeName : "Lennart & Peter";
-    document.title = "Supporters - West Coast Challenge";
+    document.title = "West Coast Challenge - Team onverantwoord fanatiek";
     $("tracking-title").textContent = title;
   }
   // Plain-text status; the live view fills the big numbers itself.
