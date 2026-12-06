@@ -1303,8 +1303,8 @@ body.wcc-position-saved .wcc-position-pin, body.wcc-position-saved .wcc-here-mar
 .wcc-endpoint-pin { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--cp-text); border-radius: 50%; background: var(--cp-accent); color: var(--cp-accent-fg); font: 700 14px "Segoe UI", sans-serif; }
 .map-endpoint-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 6px 12px; font-size: 12px; color: var(--cp-text-muted); }
 html[data-wcc-app="wisselplanner"][data-view="mobile"] main { margin: 12px auto; padding: 0 12px; gap: 12px; }
-html[data-wcc-app="strandadvies"] #map,
-html[data-wcc-app="wisselplanner"][data-view="mobile"] #map { height: max(260px, calc(100vh - 320px)); height: max(260px, calc(100dvh - 320px)); min-height: 260px; max-height: none; }
+html[data-wcc-app="strandadvies"] #map { height: max(260px, calc(100vh - 320px)); height: max(260px, calc(100dvh - 320px)); min-height: 260px; max-height: none; }
+html[data-wcc-app="wisselplanner"][data-view="mobile"] #map { height: max(320px, calc(100vh - 260px)); height: max(320px, calc(100dvh - 260px)); min-height: 320px; max-height: none; }
 html[data-wcc-app="strandadvies"] #map { height: max(300px, calc(100vh - 250px)); height: max(300px, calc(100dvh - 250px)); }
 html[data-wcc-app="wisselplanner"] .participant-panel { border-radius: 0; padding: 12px; gap: 8px; }
 html[data-wcc-app="wisselplanner"] .participant-panel h2 { font: 400 20px/1.2 "Oswald", "Segoe UI", sans-serif; text-transform: uppercase; }
@@ -2650,7 +2650,7 @@ globalThis.WccShell = (() => {
     if (typeof document.querySelectorAll !== "function" || document.hidden) return;
     const labels = [...document.querySelectorAll(".leaflet-tooltip, .supporter-time-label")];
     for (const label of labels) label.style.visibility = "";
-    const rank = label => label.classList.contains("wcc-position-label") ? 0 : label.classList.contains("leaflet-tooltip") ? 1 : 2;
+    const rank = label => label.classList.contains("wcc-position-label") && !label.classList.contains("supporter-prediction-label") ? 0 : label.classList.contains("leaflet-tooltip") ? 1 : 2;
     const placed = [];
     for (const label of labels.sort((a, b) => rank(a) - rank(b))) {
       const box = label.getBoundingClientRect();
@@ -3142,6 +3142,7 @@ globalThis.WccShell = (() => {
 .tracker-search input::placeholder { color: var(--cp-text-muted); opacity: 1; }
 #tracking-title { margin: 0 0 4px; font-size: 24px; line-height: 1.15; }
 .tracking-basis { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 6px; font-size: 12px; color: var(--cp-text); }
+.runner-update { display: inline-flex; align-items: center; gap: 4px; }
 .age-badge { padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: .9em; color: #fff; }
 .age-fresh { background: #2e7d32; }
 .age-warn { background: #b45309; }
@@ -3162,10 +3163,20 @@ main { padding-left: 4px; padding-right: 4px; }
 .supporter-copyright { margin: 16px 0 8px; text-align: center; font-size: 12px; opacity: .7; }
 .supporter-sponsor { display: grid; place-items: center; flex: 1; min-height: 44px; padding: 0 16px; border: 0; border-radius: 0; background: var(--cp-accent); color: var(--cp-accent-fg); font-weight: 700; text-decoration: none; text-transform: uppercase; }
 .leaflet-container .wcc-position-label { box-sizing: border-box; max-width: min(260px, calc(100vw - 48px)); white-space: nowrap; text-align: center; font-weight: 600; background: rgba(20, 30, 36, .72); border-color: rgba(255, 255, 255, .25); }
+.leaflet-container .wcc-position-label.leaflet-interactive:hover { outline: 2px solid var(--cp-accent); outline-offset: 2px; filter: brightness(1.25); }
 .supporter-prediction-icon { border: 0; background: transparent; }
 .supporter-prediction-marker { box-sizing: border-box; display: grid; place-items: center; width: 32px; height: 32px; border: 3px solid #fff; border-radius: 50%; background: #7b1fa2; color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); font: 700 21px/1 Arial, sans-serif; }
 .supporter-time-icon { box-sizing: border-box; border: 1px solid var(--cp-surface); border-radius: 50%; background: var(--cp-accent); }
 .supporter-time-label { position: absolute; top: 50%; left: 10px; transform: translateY(-50%); padding: 2px 4px; border: 1px solid var(--cp-border-strong); border-radius: 4px; background: var(--cp-surface); color: var(--cp-text); font: 600 12px "Segoe UI", sans-serif; white-space: nowrap; }
+.leaflet-tooltip.supporter-time-tooltip { max-width: 240px; white-space: normal; }
+.supporter-position-popup .leaflet-popup-content-wrapper { padding: 4px; }
+.supporter-position-popup .leaflet-popup-content { margin: 16px 20px; font: 14px/1.45 "Segoe UI", Aptos, Calibri, sans-serif; }
+.leaflet-container .supporter-position-popup a.leaflet-popup-close-button { top: 8px; right: 56px; width: 32px; height: 32px; font-size: 24px; line-height: 32px; color: var(--cp-text); background: var(--cp-surface); border-radius: 4px; }
+.supporter-position-details { display: grid; gap: 8px; }
+.supporter-position-popup .supporter-position-section:first-child > strong { padding-right: 72px; }
+.supporter-position-section { display: grid; gap: 4px; }
+.supporter-position-section p { margin: 0; }
+.supporter-position-notice { border-left: 3px solid var(--cp-warning); padding-left: 8px; }
 .tracker-results { display: grid; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
 .tracker-results button { width: 100%; text-align: left; }
 .tracker-search input { width: 100%; min-height: 44px; }
@@ -3181,8 +3192,8 @@ main { padding-left: 4px; padding-right: 4px; }
 </style>
 <meta name="wcc-audience" content="supporter">
 <meta name="wcc-location-url" content="https://peterhofstee.duckdns.org/api/wcc/location">
-<meta name="wcc-version" content="568267697d9e">
 <meta name="apple-mobile-web-app-title" content="West Coast Challenge - Team onverantwoord fanatiek">
+<meta name="wcc-version" content="80180eb6b45e">
 </head>
 <body>
   <div id="startup-screen" role="region" aria-label="West Coast Challenge">
@@ -3945,7 +3956,8 @@ globalThis.SupporterCore = (() => {
   let segmentIndex = 0;
   let latestMetrics = [], forecastMinutes = 0, focusTarget = "team", selectedFacilityPlace = null;
   let observations = [], storageError = null;
-  let latestPrediction = null, locationRequested = false;
+  let latestPrediction = null, combinedPrediction = null, locationRequested = false;
+  let activePositionPopup = null;
   const liveConfigured = Boolean(WccShell.locationEndpoint());
   const liveCacheKey = "wcc-live-location-v1";
   let livePosition = null, livePositions = [], liveError = null, refreshingLive = false, liveFocused = false;
@@ -4187,16 +4199,56 @@ globalThis.SupporterCore = (() => {
     return vertical;
   }
   function predictionText(prediction) {
-    return "Verwachte teampositie rond km " + (prediction.meters / 1000).toFixed(1).replace(".", ",") +
+    const runner = predictionRunner();
+    return "Verwachte " + (runner ? "positie van " + runner : "teampositie") + " rond km " + (prediction.meters / 1000).toFixed(1).replace(".", ",") +
       " om " + clock(new Date(prediction.estimatedAt)) + ", op basis van " + prediction.basis +
-      " · " + formatSpeed(prediction.speed) + ".";
+      " · " + formatSpeed(prediction.speed) +
+      (runner ? " · GPS " + runner + " " + clock(new Date(prediction.observedAt)) : "") + ".";
+  }
+  function predictionRunner() {
+    return liveConfigured ? latestMetrics.at(-1)?.name || null : null;
+  }
+  function positionPopupOptions() {
+    const maxWidth = Math.max(160, Math.min(360, map.getSize().x - 64));
+    return { className: "supporter-position-popup", minWidth: Math.min(260, maxWidth), maxWidth, closeOnClick: false,
+      // Leave room for the position label and map controls below the popup.
+      offset: [0, -40], maxHeight: Math.max(160, map.getSize().y - 144), autoPanPadding: [12, 12] };
+  }
+  function predictionDetails(prediction, fallbackText, sourceShown = false) {
+    const section = element("div", undefined, "supporter-position-section");
+    if (!prediction) {
+      section.append(element("p", fallbackText));
+      return section;
+    }
+    const runner = predictionRunner();
+    section.append(element("strong", "Schatting" + (runner ? " voor " + runner : "") + " · " + clock(new Date(prediction.estimatedAt))),
+      element("p", "Rond km " + (prediction.meters / 1000).toFixed(1).replace(".", ",") + " · " + formatSpeed(prediction.speed) + "."));
+    if (!sourceShown) section.append(element("p", prediction.basis +
+      (runner ? "; GPS " + runner + " " + clock(new Date(prediction.observedAt)) : "") + "."));
+    return section;
+  }
+  function bindPositionDetails(marker, popup) {
+    let hoverTimer = null;
+    const cancelHover = () => {
+      window.clearTimeout(hoverTimer);
+      hoverTimer = null;
+    };
+    return marker.bindPopup(popup, positionPopupOptions()).on("mouseover", () => {
+      cancelHover();
+      if (marker.isPopupOpen()) return;
+      hoverTimer = window.setTimeout(() => {
+        hoverTimer = null;
+        marker.openPopup();
+      }, 1000);
+    }).on("mouseout", cancelHover).on("click", cancelHover).on("remove", cancelHover).on("popupclose", cancelHover);
   }
   // A reported position within 150 m of the finish counts as arrived; no estimate is needed anymore.
   function hasArrived() {
     return liveConfigured && latestMetrics.length > 0 && latestMetrics.at(-1).meters >= route.total - 150;
   }
-  function renderPrediction(prediction) {
+  function renderPrediction(prediction, plannedPace = false, focusMap = true) {
     latestPrediction = prediction;
+    combinedPrediction = null;
     const text = prediction ? predictionText(prediction) : "";
     $("team-prediction").textContent = text;
     $("team-prediction").hidden = !prediction;
@@ -4246,42 +4298,58 @@ globalThis.SupporterCore = (() => {
       const reportedFinish = latestMetrics.at(-1)?.finishAt ? new Date(latestMetrics.at(-1).finishAt) : null;
       // The estimate stops at the finish; say so instead of showing a position that looks measured.
       const finished = Boolean(prediction) && meters >= route.total - 1;
+      const runner = predictionRunner();
       $("team-prediction").textContent = finished
         ? "Vermoedelijk gefinisht" + (reportedFinish ? " rond " + clock(reportedFinish) : "") + " (niet bevestigd)"
-        : "Geschat " + leadText + " · km " + (meters / 1000).toFixed(1).replace(".", ",") + distanceText;
+        : (runner ? runner + " · " : "") + "Geschat " + leadText + " · km " + (meters / 1000).toFixed(1).replace(".", ",") + distanceText;
       $("team-prediction").hidden = false;
-      if (focusTarget === "team" && map.getSize().x && map.getSize().y) {
+      if (focusMap && focusTarget === "team" && map.getSize().x && map.getSize().y) {
         const bounds = map.getBounds();
         if (!bounds.contains(point)) focusMapOnTeam(meters);
       }
-      const icon = L.divIcon({
-        className: "supporter-prediction-icon",
-        html: '<span class="supporter-prediction-marker" aria-hidden="true">?</span>',
-        iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16]
-      });
-      L.marker(point, { icon, title: "Geschatte teampositie", zIndexOffset: 1000 })
-        .bindTooltip(finished ? positionTooltip("Vermoedelijk gefinisht", nearest.name) : positionTooltip("Lopers verwacht", "~Bij " + nearest.name), {
-          permanent: true, direction: tooltipDirection(map, point, "top"), className: "wcc-position-label"
-        })
-        .bindPopup(markerText).addTo(predictionLayer);
+      const measured = liveConfigured && prediction ? latestMetrics.at(-1) : null;
+      const gpsPixel = measured?.point ? map.latLngToContainerPoint(measured.point) : null;
+      const estimatePixel = map.latLngToContainerPoint(point);
+      // Include the GPS marker's 3 px stroke around its 8 px radius.
+      if (gpsPixel && Math.hypot(estimatePixel.x - gpsPixel.x, estimatePixel.y - gpsPixel.y) <= 16 + 8 + 1.5) {
+        combinedPrediction = { id: measured.id, prediction };
+      } else {
+        const icon = L.divIcon({
+          className: "supporter-prediction-icon",
+          html: '<span class="supporter-prediction-marker" aria-hidden="true">?</span>',
+          iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16]
+        });
+        L.marker(point, { icon, title: runner ? "Geschatte positie van " + runner : "Geschatte teampositie", zIndexOffset: 1000 })
+          .bindTooltip(finished ? positionTooltip((runner ? runner + " · " : "") + "Vermoedelijk gefinisht", nearest.name) : positionTooltip((runner || "Lopers") + " verwacht", "~Bij " + nearest.name), {
+            permanent: true, direction: tooltipDirection(map, point, "top"), className: "wcc-position-label supporter-prediction-label"
+          })
+          .bindPopup(predictionDetails(prediction, markerText), positionPopupOptions()).addTo(predictionLayer);
+      }
       const aheadMarkers = liveConfigured && latestMetrics.length
         ? sup.aheadPositions(latestMetrics.at(-1), prediction ? prediction.speed : speed, route.total)
         : sup.futurePositions(latestMetrics, start, targetTime, speed, route.total);
       const shownFrom = prediction ? prediction.estimatedAt : targetTime.getTime();
-      for (const future of aheadMarkers.filter(item => item.at > shownFrom)) addTimeMarker(future, prediction ? prediction.speed : speed);
+      const basis = plannedPace || !prediction ? "het ingestelde tempo" : prediction.basis;
+      for (const future of aheadMarkers.filter(item => item.at > shownFrom)) addTimeMarker(future, prediction ? prediction.speed : speed, basis);
     } catch (error) {
       status("Verwachte teampositie niet bepaald: " + error.message, true);
     }
   }
-  function addTimeMarker(future, pace) {
+  function addTimeMarker(future, pace, basis) {
     const label = (future.finish ? "Finish " : "") + "~" + clock(new Date(future.at));
+    const point = core.pointAt(route, future.meters);
+    const place = future.finish ? "bij de finish" : "bij " + core.nearestPlace(point, places).name + " (route " + km(future.meters) + ")";
+    const runner = predictionRunner();
+    const text = (runner ? runner + " wordt" : "De lopers worden") + " rond " + clock(new Date(future.at)) + " verwacht " + place +
+      ", op basis van " + basis + " (" + formatSpeed(pace) + ").";
     const futureIcon = L.divIcon({
       className: "supporter-time-icon",
       html: '<span class="supporter-time-label">' + label + "</span>",
       iconSize: [8, 8], iconAnchor: [4, 4]
     });
-    L.marker(core.pointAt(route, future.meters), { icon: futureIcon, title: label + " (geschat)", zIndexOffset: 500 })
-      .bindPopup(label + " · " + km(future.meters) + " · " + formatSpeed(pace))
+    L.marker(point, { icon: futureIcon, title: label + " (geschat)", zIndexOffset: 500 })
+      .bindTooltip(element("span", text), { direction: "top", className: "supporter-time-tooltip" })
+      .bindPopup(element("span", text))
       .addTo(timeLayer);
   }
   // Today's positions seen on this device, so the route already walked stays visible.
@@ -4311,12 +4379,26 @@ globalThis.SupporterCore = (() => {
     }
   }
   const isRunner = item => item.role !== "supporter";
+  function positionFreshness(position) {
+    const minutes = Math.max(0, (Date.now() - position.at * 1000) / 60000);
+    return { age: Math.floor(minutes), level: minutes > 30 ? "stale" : minutes > 10 ? "warn" : "fresh" };
+  }
+  function stalePositionNote(position) {
+    const freshness = positionFreshness(position);
+    if (freshness.level !== "stale") return "";
+    const name = position.name || "Peter";
+    const freshPartner = livePositions.find(item => isRunner(item) &&
+      (item.name || "Peter") !== name && positionFreshness(item).level === "fresh");
+    return name + " · " + clock(new Date(position.at * 1000)) + " (" + freshness.age + " min oud). " + (freshPartner
+      ? "Mogelijk bij " + (freshPartner.name || "Peter") + " (niet bevestigd)."
+      : "De actuele positie is niet bevestigd.");
+  }
   // Compact: only the time, with the day added when the finish is not today.
   function shortFinish(date) {
     const day = value => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "short" }).format(value);
     return (day(date) === day(new Date()) ? "" : day(date) + " ") + "~" + clock(date);
   }
-  function renderTracking() {
+  function renderTracking(focusPrediction = true) {
     if (!map || !observationLayer) return;
     $("reset-observations").hidden = !storageError;
     observationLayer.clearLayers();
@@ -4344,7 +4426,7 @@ globalThis.SupporterCore = (() => {
       }
       if (front) {
         latestMetrics = sup.trackMetrics([{
-          id: front.item.id, name: "Ontvangen teamlocatie", meters: front.meters,
+          id: front.item.id, name: front.item.name || "Peter", meters: front.meters,
           point: front.point, observedAt: new Date(front.item.at * 1000).toISOString()
         }], startTime(), route.total);
       }
@@ -4355,7 +4437,7 @@ globalThis.SupporterCore = (() => {
         if (pace > 0) {
           plannedPace = true;
           latestMetrics = [{
-            id: onRoute.item.id, name: "Ontvangen teamlocatie", meters: onRoute.meters, point: onRoute.point, observedAt,
+            id: onRoute.item.id, name: onRoute.item.name || "Peter", meters: onRoute.meters, point: onRoute.point, observedAt,
             segmentSpeed: pace, averageSpeed: pace, finishAt: new Date(observedAt + (route.total - onRoute.meters) * 3600 / pace)
           }];
         }
@@ -4363,32 +4445,37 @@ globalThis.SupporterCore = (() => {
       // The planned-pace estimate follows the real clock, not the simulated time of day.
       const forecastBase = plannedPace ? Math.max(Date.now(), latestMetrics[0].observedAt) : currentEventTime().instant.getTime();
       const forecastAt = new Date(forecastBase + forecastMinutes * 60000);
-      renderPrediction(sup.predictLocation(latestMetrics, forecastAt, route.total));
+      renderPrediction(sup.predictLocation(latestMetrics, forecastAt, route.total), plannedPace, focusPrediction);
       render(false);
       drawTrail(recordTrail(livePositions.length ? livePositions : livePosition ? [livePosition] : []));
       if (livePosition) {
         const point = [livePosition.latitude, livePosition.longitude];
         const nearest = core.nearestPlace(point, places);
-        const age = Math.max(0, Math.floor((Date.now() - livePosition.at * 1000) / 60000));
-        const level = age > 30 ? "stale" : age > 10 ? "warn" : "fresh";
+        const { level } = positionFreshness(livePosition);
         setTrackingTitle(nearest.name, false, level === "stale");
         if (hasArrived()) $("tracking-title").textContent = "Gefinisht in " + nearest.name;
         const knownPositions = livePositions.length ? livePositions : [livePosition];
         const named = knownPositions.map(item => ({ ...item, name: item.name || "Peter" }));
         const people = new Set(named.map(item => item.name.toLowerCase()));
-        const who = people.size === 1
-          ? "Peter & Lennart · alleen " + named[0].name + " bekend · " + clock(new Date(named[0].at * 1000))
-          : named.map(item => item.name + " " + clock(new Date(item.at * 1000))).join(" · ");
-        const badge = element("span", level === "stale" ? "Geen update sinds " + clock(new Date(livePosition.at * 1000))
-          : age ? age + " min geleden" : "zojuist", "age-badge age-" + level);
         const basis = $("tracking-basis");
-        basis.replaceChildren(element("span", who), badge);
+        basis.replaceChildren();
+        if (people.size === 1) basis.append(element("span", "Peter & Lennart · alleen " + named[0].name + " bekend · "));
+        for (const item of named) {
+          const freshness = positionFreshness(item);
+          const update = element("span", undefined, "runner-update");
+          const status = freshness.level === "stale" ? freshness.age + " min oud"
+            : freshness.age ? freshness.age + " min geleden" : "zojuist";
+          update.append(element("span", item.name + " " + clock(new Date(item.at * 1000))),
+            element("span", status, "age-badge age-" + freshness.level));
+          basis.append(update);
+        }
+        const staleNotes = knownPositions.map(position => stalePositionNote(position)).filter(Boolean);
         if (livePosition.simulated_at) basis.append(element("span", "Simulatiepositie", "age-badge age-warn"));
-        // When the runners are far apart, say who is behind so they can find each other.
+        // Different observation times cannot establish the runners' current separation.
         if (spots.length > 1) {
           const sorted = [...spots].sort((a, b) => b.meters - a.meters);
           const gap = sorted[0].meters - sorted.at(-1).meters;
-          if (gap >= 1000) basis.append(element("span", sorted.at(-1).name + " is " + km(gap) + " achter " + sorted[0].name, "age-gap"));
+          if (gap >= 1000) basis.append(element("span", "GPS-punten " + sorted[0].name + "/" + sorted.at(-1).name + ": " + km(gap) + " verschil", "age-gap"));
         }
         const stats = $("tracking-stats");
         stats.replaceChildren();
@@ -4410,9 +4497,24 @@ globalThis.SupporterCore = (() => {
         for (const item of livePositions.length ? livePositions : [livePosition]) {
           const preferredDirection = /^lennart$/i.test(item.name || "") ? "left" : "top";
           const direction = tooltipDirection(map, [item.latitude, item.longitude], preferredDirection);
-          WccShell.personMarker(item, direction)
-            .bindPopup(element("span", (item.name || "Peter") + " · laatst ontvangen GPS-positie · " + fullTime(new Date(item.at * 1000)) +
-              " · nauwkeurigheid " + Math.round(item.accuracy) + " m")).addTo(observationLayer);
+          const popup = element("div", undefined, "supporter-position-details");
+          const section = element("div", undefined, "supporter-position-section");
+          const { age } = positionFreshness(item);
+          section.append(element("strong", (item.name || "Peter") + " · GPS " + clock(new Date(item.at * 1000))),
+            element("p", "Nauwkeurigheid: " + Math.round(item.accuracy) + " m." +
+              (age ? " " + age + " min oud." : "")));
+          popup.append(section);
+          if (staleNotes.length) {
+            const notice = element("div", undefined, "supporter-position-section supporter-position-notice");
+            for (const note of staleNotes) notice.append(element("p", note));
+            popup.append(notice);
+          }
+          if (combinedPrediction?.id === item.id) popup.append(predictionDetails(combinedPrediction.prediction, "", true));
+          const marker = WccShell.personMarker(item, direction);
+          marker.options.bubblingMouseEvents = false;
+          marker.options.className = (marker.options.className || "") + " supporter-gps-marker";
+          marker.getTooltip().options.interactive = true;
+          bindPositionDetails(marker, popup).addTo(observationLayer);
         }
       } else {
         setTrackingTitle(null, false);
@@ -4733,8 +4835,22 @@ globalThis.SupporterCore = (() => {
     WccShell.addRefreshControl(map, async () => { focusTarget = "team"; liveFocused = false; await refreshLiveLocation(); });
     timeLayer = L.layerGroup().addTo(map);
     supporterLayer = L.layerGroup().addTo(map);
+    map.on("popupopen", event => {
+      if (event.popup.options.className === "supporter-position-popup") activePositionPopup = event.popup;
+    });
+    map.on("popupclose", event => {
+      if (event.popup === activePositionPopup) activePositionPopup = null;
+    });
+    document.addEventListener("click", event => {
+      if (!activePositionPopup || activePositionPopup.getElement().contains(event.target) ||
+        event.target.closest(".wcc-position-label.leaflet-interactive, .supporter-gps-marker")) return;
+      map.closePopup(activePositionPopup);
+      if ($("map").contains(event.target)) event.stopPropagation();
+    }, true);
     map.on("click", event => L.popup().setLatLng(event.latlng).setContent(navigationPopup(event.latlng)).openOn(map));
     map.setView(route.points[0], 14, { animate: false });
+    // A programmatic zoom can fire while GPS markers are still being rendered.
+    map.on("zoomend", () => queueMicrotask(() => renderTracking(false)));
     renderTracking();
     useTime(false);
     document.addEventListener("wcc-app-open", requestLocationOnOpen);
